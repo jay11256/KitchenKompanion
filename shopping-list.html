@@ -12,10 +12,12 @@
 </head>
 
 <body>
-    <main class="container">
-        <h1>Shopping List</h1>
-        <p>What do we need to buy?</p>
-        
+    <main class="container shopping-page">
+        <h1>── ✦ SHOPPING LIST ✦ ──</h1>
+<div class="lists-bar">
+    <strong>Lists:</strong>
+    <div class="receipt-tabs" id="receiptTabs"></div>
+</div>        
         <!-- Receipt tabs -->
         <div class="receipt-tabs" id="receiptTabs"></div>
 
@@ -33,12 +35,43 @@
 
         <div class="section">
             <div class="receipt">
+<div class="receipt-header">
     <h2 id="receiptTitle">MY SHOPPING LIST</h2>
-    <hr>
+    <button class="delete-receipt"
+    onclick="deleteReceipt()"
+    aria-label="Delete shopping list">
+    ×
+</button>
+</div>    <hr>
     <div id="shoppingList"></div>
     <hr>
-    <p>READY TO COOK, CHEF! ♡</p>
+<div class="receipt-summary">
+    <div class="receipt-total">
+        <span>SELECTED:</span>
+        <span class="receipt-dots"></span>
+        <span id="selectedCount">0</span>
+    </div>
+
+    <div class="receipt-total">
+        <span>TOTAL:</span>
+        <span class="receipt-dots"></span>
+        <span id="totalCount">0</span>
+    </div>
 </div>
+
+<hr>
+
+<div class="receipt-actions">
+    <button onclick="deleteSelected()">
+        Delete Selected
+    </button>
+
+    <button onclick="addSelected()">
+        Add Selected
+    </button>
+</div>
+
+<p>READY TO COOK, CHEF! ♡</p></div>
         </div>
     </main>
 
@@ -144,6 +177,7 @@
         receipt.items.forEach(item => {
             addItem(item.name, item.checked, false);
         });
+        updateCounts();
     }
 
     // create shopping list row
@@ -172,7 +206,7 @@
         };
 
         const fridge = document.createElement("button");
-        fridge.textContent = "Add to Fridge";
+        fridge.textContent = "add to pantry";
 
         fridge.onclick = () => {
             // remember which receipt the item came from
@@ -188,8 +222,9 @@
         };
 
         const remove = document.createElement("button");
-        remove.textContent = "×";
-        remove.style.fontSize = "12px";
+        remove.innerHTML = '<span class="material-symbols-rounded">delete</span>';
+        remove.className = "trash-btn";
+        remove.setAttribute("aria-label", "Delete item");
 
         remove.onclick = () => {
             const nextItem = item.nextSibling;
@@ -227,6 +262,7 @@
 
         currentReceipt().items = items;
         saveReceipts();
+        updateCounts();
     }
 
     document.getElementById("itemInput").addEventListener("keydown", event => {
@@ -242,6 +278,67 @@
     saveReceipts();
     showTabs();
     showItems();
+
+    function deleteReceipt() {
+    const receipt = currentReceipt();
+
+    if (!confirm('Delete "' + receipt.name + '" and all its items?')) {
+        return;
+    }
+
+    receipts = receipts.filter(r => r.id !== activeReceipt);
+
+    if (receipts.length === 0) {
+        receipts.push({
+            id: Date.now(),
+            name: "My Shopping List",
+            items: []
+        });
+    }
+
+    activeReceipt = receipts[0].id;
+
+    saveReceipts();
+    showTabs();
+    showItems();
+}
+
+function updateCounts() {
+    const total = document.querySelectorAll(
+        '#shoppingList input[type="checkbox"]'
+    ).length;
+
+    const selected = document.querySelectorAll(
+        '#shoppingList input[type="checkbox"]:checked'
+    ).length;
+
+    document.getElementById("selectedCount").textContent = selected;
+    document.getElementById("totalCount").textContent = total;
+
+    document.querySelectorAll(".receipt-actions button")
+        .forEach(button => {
+            button.disabled = selected === 0;
+        });
+}
+function deleteSelected() {
+    const selected = currentReceipt().items.filter(
+        item => item.checked
+    );
+
+    if (selected.length === 0) return;
+
+    if (!confirm("Delete " + selected.length + " selected items?")) {
+        return;
+    }
+
+    currentReceipt().items = currentReceipt().items.filter(
+        item => !item.checked
+    );
+
+    saveReceipts();
+    showItems();
+    updateCounts();
+}
 </script>
 
 </body>

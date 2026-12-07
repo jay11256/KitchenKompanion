@@ -210,7 +210,35 @@ nav button.active:hover {
     align-items: center;
     gap: 8px;
 }
+.receipt-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
 
+.receipt-header h2 {
+    flex: 1;
+    margin: 8px 0;
+}
+
+.delete-receipt {
+    background: transparent;
+    color: var(--highlight);
+    border: 1px solid var(--highlight);
+    border-radius: 10px;
+    box-shadow: none;
+    padding: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 26px;
+font-weight: bold;
+line-height: 1;
+color: var(--highlight);
+}
+
+.delete-receipt:hover {
+    background: var(--primary);
+}
 
 /* reciept buttons */
 
@@ -1160,4 +1188,256 @@ nav button.active:hover {
 
 .pantry-add span {
     font-size: 26px;
+}
+
+/* PHASE 4 - Shopping List */
+
+.shopping-page h1 {
+    margin: 8px 0;
+}
+
+.shopping-page p {
+    color: var(--text);
+    font-size: 16px;
+    opacity: 1;
+}
+
+.shopping-page .card {
+    padding: 10px 12px;
+    margin-bottom: 8px;
+}
+
+.shopping-page .card h2 {
+    margin: 4px 0 10px;
+}
+
+.receipt {
+    padding: 12px 16px;
+    margin-top: 8px;
+}
+
+.receipt-tabs {
+    margin-bottom: 10px;
+}
+
+.receipt-tabs button {
+    font-size: 16px;
+}
+
+.shopping-page input {
+    font-size: 16px;
+    color: var(--text);
+}
+
+.shopping-page input::placeholder {
+    color: #595959;
+    opacity: 1;
+}
+
+#shoppingList .card {
+    padding: 6px 0;
+    margin-bottom: 0;
+    font-size: 16px;
+    gap: 10px;
+}
+
+#shoppingList .card button {
+    font-size: 16px;
+    padding: 6px 10px;
+    min-height: 44px;
+}
+
+#shoppingList input[type="checkbox"] {
+    width: 28px !important;
+    height: 28px;
+    flex-shrink: 0;
+    accent-color: var(--highlight);
+    cursor: pointer;
+}
+
+#shoppingList .card .trash-btn {
+    color: var(--highlight);
+    border: none;
+    min-width: 44px;
+}
+
+.trash-btn .material-symbols-rounded {
+    font-size: 24px;
+}
+.shopping-page {
+    height: 100vh;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.shopping-page > .section {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0;
+}
+
+.shopping-page .receipt {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#shoppingList {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* Receipt summary and bulk actions */
+
+.receipt-summary {
+    padding: 6px 0;
+    font-size: 16px;
+    color: var(--text);
+}
+
+.receipt-total {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 4px 0;
+}
+
+.receipt-total:last-child {
+    font-weight: bold;
+}
+
+.receipt-dots {
+    flex: 1;
+    border-bottom: 2px dotted var(--text);
+}
+
+.receipt-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.receipt-actions button {
+    flex: 1;
+    background: white;
+    color: var(--text);
+    border: 1px dashed var(--text);
+    border-radius: 3px;
+    padding: 8px;
+    min-height: 44px;
+    font-size: 16px;
+    box-shadow: none;
+}
+
+.receipt-actions button:first-child {
+    color: var(--highlight);
+    border-color: var(--highlight);
+}
+
+.receipt-actions button:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+
+@media (hover: hover) {
+    .receipt-actions button:hover:not(:disabled) {
+        background: var(--primary);
+    }
+}
+
+.receipt-header,
+.receipt-summary,
+.receipt-actions,
+.receipt > p,
+.receipt > hr {
+    flex-shrink: 0;
+}
+
+/* Compact shopping list layout */
+
+.lists-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+    font-size: 16px;
+}
+
+.lists-bar .receipt-tabs {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+.receipt-tabs button {
+    padding: 6px 12px;
+    min-height: 44px;
+}
+
+.shopping-page {
+    padding: 10px;
+}
+
+.shopping-page h1 {
+    margin: 0 0 8px;
+}
+
+.shopping-page > .card {
+    padding: 8px 12px;
+    margin-bottom: 6px;
+}
+
+.shopping-page .card h2 {
+    margin: 0 0 6px;
+}
+
+.shopping-page .receipt {
+    margin-top: 4px;
+    padding: 8px 12px;
+}
+
+.receipt-header h2 {
+    margin: 0;
+}
+
+.receipt hr {
+    margin: 6px 0;
+}
+
+#shoppingList .card {
+    padding: 3px 0;
+    margin: 0;
+    gap: 8px;
+}
+
+.receipt-summary {
+    padding: 2px 0;
+}
+
+.receipt-total {
+    margin: 2px 0;
+}
+
+.receipt-actions {
+    margin-top: 2px;
+    gap: 6px;
+}
+
+.receipt > p {
+    margin: 6px 0 0;
+}
+
+.shopping-page h1 {
+    text-align: center;
+    color: var(--highlight);
+    padding-bottom: 10px;
+    margin: 4px 0 12px;
+    border-bottom: 2px dashed var(--secondary);
 }
