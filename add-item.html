@@ -2,6 +2,7 @@
 <html>
 <head>
     <title>Add Item</title>
+
     <meta charset="UTF-8">
     <link rel="stylesheet" href="style.css">
 
@@ -25,6 +26,7 @@
 <body>
     <div class="container">
         <h1>Add Item</h1>
+        <div id="bulkProgress" style="display: none;"></div>
 
         <form id="form">
 
@@ -219,8 +221,46 @@
         }
 
         localStorage.removeItem("pendingShoppingItem");
-        showPopup(item.name + " added to your pantry! ♡");
-        clearForm();
+
+const queue = JSON.parse(
+    localStorage.getItem("bulkQueue") || "[]"
+);
+
+if (queue.length > 0) {
+    queue.shift();
+
+    localStorage.setItem(
+        "bulkQueue", JSON.stringify(queue)
+    );
+
+    clearForm();
+
+    if (queue.length > 0) {
+        localStorage.setItem(
+            "pendingShoppingItem",
+            JSON.stringify(queue[0])
+        );
+
+        document.getElementById("name").value =
+            queue[0].name;
+
+        updateBulkProgress();
+    } else {
+        localStorage.removeItem("bulkQueue");
+        localStorage.removeItem("bulkTotal");
+
+        window.parent.postMessage({
+            page: "shopping-list.html"
+        }, "*");
+    }
+} else if (pending) {
+    window.parent.postMessage({
+        page: "shopping-list.html"
+    }, "*");
+} else {
+    showPopup(item.name + " added to your pantry! ♡");
+    clearForm();
+}
         };
 
 
@@ -289,7 +329,31 @@
         }
 
 
+    function updateBulkProgress() {
+    const queue = JSON.parse(
+        localStorage.getItem("bulkQueue") || "[]"
+    );
+
+    const total = Number(
+        localStorage.getItem("bulkTotal") || 0
+    );
+
+    const progress = document.getElementById("bulkProgress");
+
+    if (queue.length > 0) {
+        progress.style.display = "block";
+        progress.textContent =
+            "Adding item " +
+            (total - queue.length + 1) +
+            " of " + total + " ♡";
+
     
+    } else {
+        progress.style.display = "none";
+    }
+}
+
+updateBulkProgress();
     </script>
 
 </body>

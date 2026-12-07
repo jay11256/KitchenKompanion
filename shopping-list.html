@@ -302,6 +302,32 @@
     showTabs();
     showItems();
 }
+function addSelected() {
+    const selected = currentReceipt().items.filter(
+        item => item.checked
+    );
+
+    if (selected.length === 0) return;
+
+    localStorage.setItem("bulkQueue", JSON.stringify(
+        selected.map(item => ({
+            receiptId: activeReceipt,
+            name: item.name
+        }))
+    ));
+
+    localStorage.setItem("bulkTotal", selected.length);
+
+    localStorage.setItem("pendingShoppingItem", JSON.stringify({
+        receiptId: activeReceipt,
+        name: selected[0].name
+    }));
+
+    window.parent.postMessage({
+        page: "add-item.html",
+        name: selected[0].name
+    }, "*");
+}
 
 function updateCounts() {
     const total = document.querySelectorAll(

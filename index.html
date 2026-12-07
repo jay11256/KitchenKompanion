@@ -237,7 +237,16 @@
             }, "*");
 
             closeReceiptPopup();
-        }       
+        }   
+        window.addEventListener("message", function(event) {
+    if (event.data.page === "shopping-list.html") {
+        const button = document.querySelector(
+            'nav button[onclick*="shopping-list.html"]'
+        );
+
+        openTab("shopping-list.html", button);
+    }
+});    
 
 
 
