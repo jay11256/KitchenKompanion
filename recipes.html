@@ -11,13 +11,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded" rel="stylesheet">
 
     <style>
-        #add-recipe button {
-            padding: 0;
-            width: 100%;
-            display: block;
-            line-height: 0;
-        }
-
         textarea {
             width: 100%;
             box-sizing: border-box;
@@ -50,6 +43,12 @@
         }
         .stepper select {
             width: auto;
+        }
+
+        #ingredient-rows {
+            max-height: 220px;
+            overflow-y: auto;
+            padding-right: 4px;
         }
 
         .ingredient-row {
@@ -87,55 +86,36 @@
             margin-bottom: 12px;
         }
 
-        .photo-wrap {
-            position: relative;
-            width: 180px;
-            height: 180px;
-            margin: 0 auto 16px;
-        }
-        .photo-wrap img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 20px;
-            background: var(--primary);
-            border: 3px solid var(--primary);
-            box-sizing: border-box;
-        }
-        .photo-btn {
-            position: absolute;
-            right: -8px;
-            bottom: -8px;
-            width: 38px;
-            height: 38px;
-            padding: 0;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        #new-recipe-image {
-            display: none;
+        /* white card background, distinct from the page background */
+        .recipe-card {
+            background-color: rgb(255, 255, 255);
+            padding-top: 14px;
+            padding-bottom: 14px;
+            margin-bottom: 0;
         }
 
-        #detail-image {
-            width: 100%;
-            max-height: 240px;
-            aspect-ratio: 16 / 9;
-            object-fit: cover;
-            border-radius: 16px;
-            margin-bottom: 12px;
+        .recipe-card .recipe-title {
+            margin: 0 0 4px;
+        }
+
+        .recipe-card .card-meta {
+            margin: 0;
         }
 
         .detail-header {
             display: flex;
             align-items: center;
-            justify-content: space-between;
             gap: 10px;
         }
 
         .detail-header h2 {
             margin: 0;
+        }
+
+        /* recipe names are user-entered data, so keep the casing they typed */
+        .recipe-title,
+        .detail-header h2 {
+            text-transform: none;
         }
 
         .favorite-btn {
@@ -178,6 +158,55 @@
         .radio-group input {
             width: auto;
         }
+
+        .legend-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .legend-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .availability-icon {
+            display: inline-flex;
+            vertical-align: -3px;
+        }
+
+        /* the global .popup-close float gets squeezed out of position next to
+           a flex header (like .detail-header); pin it to the corner instead */
+        .popup-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            float: none;
+        }
+
+        /* overrides the leftover .recipe-card img, svg rule in style.css
+           (sized/cropped for the old recipe photo feature) */
+        .availability-icon svg {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            aspect-ratio: auto;
+            object-fit: initial;
+            border-radius: 0;
+        }
+
+        .availability-icon-green {
+            color: #6FA87A;
+        }
+
+        .availability-icon-yellow {
+            color: #D4A857;
+        }
+
+        .availability-icon-red {
+            color: #C97B6D;
+        }
     </style>
 </head>
 
@@ -193,7 +222,7 @@
             <div>
                 <label for="sort">Sort By</label>
                 <select id="sort">
-                    <option value="none">None</option>
+                    <option value="alphabetical">Alphabetical</option>
                     <option value="difficulty">Difficulty</option>
                     <option value="time">Time</option>
                     <option value="availability">Availability</option>
@@ -201,18 +230,17 @@
             </div>
         </div>
 
+        <div class="row" style="margin-bottom: 20px;">
+            <div>
+                <button type="button" style="width: 100%;" onclick="openAddRecipePopup()">+ Add Recipe</button>
+            </div>
+            <div>
+                <button type="button" style="width: 100%;" onclick="openPopup('legend-popup')">❔ Availability Guide</button>
+            </div>
+        </div>
+
         <div class="recipes-grid" id="recipes-grid">
             <!-- Recipes will be dynamically inserted here -->
-            <div class="card recipe-card" id="add-recipe">
-                <button onclick="openAddRecipePopup()">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-plus" viewBox="0 0 16 16">
-                        <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
-                    </svg>
-                </button>
-                <h2>Add Recipe</h2>
-                <h4>Click to add a new recipe</h4>
-                <h4></h4>
-            </div>
         </div>
 
         <!-- Popups -->
@@ -223,28 +251,27 @@
                 <form id="add-recipe-form">
                     <h2 id="add-recipe-form-title">Add Recipe</h2>
 
-                    <div class="photo-wrap">
-                        <img id="new-recipe-image-preview" src="assets/placeholder-recipe-icon.jpg" alt="">
-                        <button type="button" class="photo-btn" onclick="document.getElementById('new-recipe-image').click()" aria-label="Change recipe photo">📷</button>
-                        <input type="file" id="new-recipe-image" accept="image/*">
-                    </div>
-
                     <label for="new-recipe-name">Recipe Name</label>
                     <input type="text" id="new-recipe-name" required>
 
-                    <label for="new-recipe-difficulty">Difficulty</label>
-                    <select id="new-recipe-difficulty">
-                        <option value="easy">Easy</option>
-                        <option value="medium">Medium</option>
-                        <option value="hard">Hard</option>
-                    </select>
-
-                    <label for="new-recipe-time">Time (minutes)</label>
-                    <input type="number" id="new-recipe-time" min="1" required>
+                    <div class="row">
+                        <div>
+                            <label for="new-recipe-difficulty">Difficulty</label>
+                            <select id="new-recipe-difficulty">
+                                <option value="easy">Easy</option>
+                                <option value="medium">Medium</option>
+                                <option value="hard">Hard</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="new-recipe-time">Time (minutes)</label>
+                            <input type="number" id="new-recipe-time" min="1" required>
+                        </div>
+                    </div>
 
                     <label>Ingredients</label>
                     <div id="ingredient-rows"></div>
-                    <button type="button" class="btn-secondary add-ingredient-btn" onclick="addIngredientRow()">+ Add Ingredient</button>
+                    <button type="button" class="btn-secondary add-ingredient-btn" onclick="addIngredientRow()">+ Add Ingredient Line</button>
 
                     <label for="new-recipe-steps">Steps (one per line)</label>
                     <textarea id="new-recipe-steps" rows="3" required></textarea>
@@ -256,10 +283,9 @@
 
             <div class="popup" id="recipe-details-popup">
                 <button class="popup-close" onclick="closePopup()" aria-label="Close">✕</button>
-                <img id="detail-image" src="assets/placeholder-recipe-icon.jpg" alt="">
                 <div class="detail-header">
-                    <h2 id="detail-name"></h2>
                     <button type="button" id="favorite-btn" class="favorite-btn" aria-label="Favorite recipe"></button>
+                    <h2 id="detail-name"></h2>
                 </div>
                 <p id="detail-difficulty"></p>
                 <p id="detail-time"></p>
@@ -288,6 +314,27 @@
 
                 <button type="button" id="confirm-add-to-shopping-btn" style="width: 100%; margin-top: 16px;">Add to List</button>
             </div>
+
+            <div class="popup" id="legend-popup">
+                <button class="popup-close" onclick="closePopup()" aria-label="Close">✕</button>
+                <h2>Availability Guide</h2>
+                <p>Each recipe ingredient is checked against your pantry to show how if you're able to make the recipe:</p>
+
+                <div class="legend-row">
+                    <span class="legend-icon availability-icon-green" id="legend-icon-green"></span>
+                    <span>You have enough of this ingredient.</span>
+                </div>
+                <div class="legend-row">
+                    <span class="legend-icon availability-icon-yellow" id="legend-icon-yellow"></span>
+                    <span>You have some of it, but not enough, or only in a different unit of measurement.</span>
+                </div>
+                <div class="legend-row">
+                    <span class="legend-icon availability-icon-red" id="legend-icon-red"></span>
+                    <span>You don't have any of this ingredient in your pantry.</span>
+                </div>
+
+                <p>Choosing to add missing ingredients to the shopping list will add any <span class="availability-icon availability-icon-yellow" id="legend-text-yellow"></span> or <span class="availability-icon availability-icon-red" id="legend-text-red"></span> ingredients.</p>
+            </div>
         </div>
 
     </main>
@@ -298,10 +345,8 @@
         const DIFFICULTY_ORDER = { easy: 0, medium: 1, hard: 2 };
         const UNITS = ["", "tsp", "tbsp", "cup", "fl oz", "oz", "lb", "g", "kg",
                "pt", "qt", "gal", "L", "pack", "can", "bottle", "box", "dozen"];
-        const PLACEHOLDER_IMAGE = "assets/placeholder-recipe-icon.jpg";
         let currentRecipeId = null;
         let editingRecipeId = null;
-        let currentRecipeImage = null;
 
         // localStorage stuff
         function loadRecipes() {
@@ -348,7 +393,38 @@
             return total / ingredients.length;
         }
 
-        const AVAILABILITY_ICONS = { green: "✅", yellow: "🟡", red: "❌" };
+        // Availability icons: one source of truth for the SVGs shown in the
+        // legend popup, recipe cards, and ingredient list
+        const ICON_CHECK_SQUARE = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" stroke="currentColor" stroke-width="0.6" stroke-linejoin="round" class="bi bi-check-square" viewBox="0 0 16 16">
+  <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/>
+  <path d="M10.97 4.97a.75.75 0 0 1 1.071 1.05l-3.992 4.99a.75.75 0 0 1-1.08.02L4.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093 3.473-4.425z"/>
+</svg>`;
+        const ICON_DASH_SQUARE = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" stroke="currentColor" stroke-width="0.6" stroke-linejoin="round" class="bi bi-dash-square" viewBox="0 0 16 16">
+  <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/>
+  <path d="M4 8a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 0 1h-7A.5.5 0 0 1 4 8"/>
+</svg>`;
+        const ICON_X_SQUARE = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" stroke="currentColor" stroke-width="0.6" stroke-linejoin="round" class="bi bi-x-square" viewBox="0 0 16 16">
+  <path d="M14 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/>
+  <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708"/>
+</svg>`;
+
+        const AVAILABILITY_ICONS = { green: ICON_CHECK_SQUARE, yellow: ICON_DASH_SQUARE, red: ICON_X_SQUARE };
+
+        // Wraps an availability icon so it can be sized/aligned for inline use
+        // (recipe card titles, ingredient list rows) without touching the
+        // full-size legend icons
+        function availabilityIconHtml(status) {
+            return `<span class="availability-icon availability-icon-${status}">${AVAILABILITY_ICONS[status]}</span>`;
+        }
+
+        // Fills in the legend popup's icons from the same shared SVGs
+        function renderLegendIcons() {
+            document.getElementById("legend-icon-green").innerHTML = AVAILABILITY_ICONS.green;
+            document.getElementById("legend-icon-yellow").innerHTML = AVAILABILITY_ICONS.yellow;
+            document.getElementById("legend-icon-red").innerHTML = AVAILABILITY_ICONS.red;
+            document.getElementById("legend-text-yellow").innerHTML = AVAILABILITY_ICONS.yellow;
+            document.getElementById("legend-text-red").innerHTML = AVAILABILITY_ICONS.red;
+        }
 
         // Overall availability of a recipe: green if every ingredient is on
         // hand, red if none of them are, yellow for anything in between
@@ -443,19 +519,6 @@
             return [ing.quantity || "", ing.unit, ing.name].filter(Boolean).join(" ");
         }
 
-        // Image upload preview
-        document.getElementById("new-recipe-image").addEventListener("change", function (event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = () => {
-                currentRecipeImage = reader.result;
-                document.getElementById("new-recipe-image-preview").src = currentRecipeImage;
-            };
-            reader.readAsDataURL(file);
-        });
-
         // Opens the add-recipe popup, either blank (new recipe) or pre-filled for editing
         function openAddRecipePopup(recipe = null) {
             editingRecipeId = recipe ? recipe.id : null;
@@ -466,10 +529,6 @@
             document.getElementById("new-recipe-difficulty").value = recipe ? recipe.difficulty : "easy";
             document.getElementById("new-recipe-time").value = recipe ? recipe.time : "";
             document.getElementById("new-recipe-steps").value = recipe ? recipe.steps.join("\n") : "";
-
-            document.getElementById("new-recipe-image").value = "";
-            currentRecipeImage = recipe ? recipe.image || null : null;
-            document.getElementById("new-recipe-image-preview").src = currentRecipeImage || PLACEHOLDER_IMAGE;
 
             document.getElementById("ingredient-rows").innerHTML = "";
             if (recipe && recipe.ingredients.length) {
@@ -491,7 +550,6 @@
             const recipes = loadRecipes();
             const fields = {
                 name: name,
-                image: currentRecipeImage,
                 difficulty: document.getElementById("new-recipe-difficulty").value,
                 time: Number(document.getElementById("new-recipe-time").value) || 0,
                 ingredients: readIngredients(),
@@ -507,9 +565,7 @@
 
             saveRecipes(recipes);
             editingRecipeId = null;
-            currentRecipeImage = null;
             this.reset();
-            document.getElementById("new-recipe-image-preview").src = PLACEHOLDER_IMAGE;
             resetIngredientRows();
             closePopup();
             renderRecipes();
@@ -518,7 +574,7 @@
         // Rendering all the recipe cards (filtered + sorted)
         function renderRecipes() {
             const grid = document.getElementById("recipes-grid");
-            grid.querySelectorAll(".recipe-card:not(#add-recipe)").forEach(card => card.remove());
+            grid.innerHTML = "";
 
             const query = document.getElementById("recipe-name").value.trim().toLowerCase();
             const sortBy = document.getElementById("sort").value;
@@ -541,21 +597,21 @@
                 recipes.sort((a, b) =>
                     recipeAvailabilityScore(b) - recipeAvailabilityScore(a) || a.name.localeCompare(b.name)
                 );
+            } else {
+                recipes.sort((a, b) => a.name.localeCompare(b.name));
             }
 
             recipes.forEach(recipe => {
                 const card = document.createElement("div");
                 card.className = "card recipe-card";
                 card.innerHTML = `
-                    <img src="" alt="">
-                    <h2></h2>
-                    <h4 class="card-difficulty"></h4>
-                    <h4 class="card-time"></h4>
+                    <h2 class="recipe-title"></h2>
+                    <h4 class="card-meta"></h4>
                 `;
-                card.querySelector("img").src = recipe.image || PLACEHOLDER_IMAGE;
-                card.querySelector("h2").textContent = AVAILABILITY_ICONS[recipeAvailabilityStatus(recipe)] + " " + recipe.name;
-                card.querySelector(".card-difficulty").textContent = "Difficulty: " + capitalize(recipe.difficulty);
-                card.querySelector(".card-time").textContent = recipe.time + " min";
+                const titleEl = card.querySelector("h2");
+                titleEl.innerHTML = availabilityIconHtml(recipeAvailabilityStatus(recipe));
+                titleEl.appendChild(document.createTextNode(" " + recipe.name));
+                card.querySelector(".card-meta").textContent = recipe.difficulty + " · " + recipe.time + " min";
 
                 card.addEventListener("click", () => openRecipeDetails(recipe.id));
                 grid.appendChild(card);
@@ -607,8 +663,12 @@
             list.innerHTML = "";
             ingredients.forEach(ing => {
                 const li = document.createElement("li");
-                const icon = typeof ing === "string" ? "" : AVAILABILITY_ICONS[ingredientAvailability(ing)] + " ";
-                li.textContent = icon + formatIngredient(ing);
+                if (typeof ing !== "string") {
+                    li.innerHTML = availabilityIconHtml(ingredientAvailability(ing));
+                    li.appendChild(document.createTextNode(" " + formatIngredient(ing)));
+                } else {
+                    li.textContent = formatIngredient(ing);
+                }
                 list.appendChild(li);
             });
         }
@@ -618,7 +678,6 @@
             if (!recipe) return;
 
             currentRecipeId = recipe.id;
-            document.getElementById("detail-image").src = recipe.image || PLACEHOLDER_IMAGE;
             document.getElementById("detail-name").textContent = recipe.name;
             document.getElementById("detail-difficulty").textContent = "Difficulty: " + capitalize(recipe.difficulty);
             document.getElementById("detail-time").textContent = "Time: " + recipe.time + " minutes";
@@ -721,6 +780,7 @@
 
         resetIngredientRows();
         renderRecipes();
+        renderLegendIcons();
     </script>
 </body>
 </html>
